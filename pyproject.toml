@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-health-checker"
+version = "0.1.0"
+description = "Score a GitHub repository's health and generate a Markdown/JSON report."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Tarun Chauhan" }]
+
+[project.scripts]
+repo-health = "repo_health.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["repo_health*"]

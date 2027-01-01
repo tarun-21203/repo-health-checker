@@ -16,4 +16,23 @@ pip install -e .
 repo-health owner/repository
 ```
 
-> Work in progress — checks, scoring, and reports are being built step by step.
+Example:
+
+```bash
+repo-health tarun-21203/repo-health-checker
+```
+
+## Checks so far
+
+- **README** — present at the root, and long enough to be useful
+- **License** — a recognised SPDX license is detected
+- **.gitignore** — present at the root
+- **Description** — set, and not trivially short
+- **Topics** — set, for discoverability
+
+Each check reports pass, warn, or fail with a one-line reason.
+More checks, scoring, and report formats are being built step by step.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

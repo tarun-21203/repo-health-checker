@@ -29,6 +29,10 @@ repo-health tarun-21203/repo-health-checker
 - **.gitignore** — present at the root
 - **Description** — set, and not trivially short
 - **Topics** — set, for discoverability
+- **CI** — a GitHub Actions workflow exists
+- **Tests** — a tests directory exists at the root
+- **Activity** — pushed within the last 90 days
+- **Open issues** — not piling up untriaged
 
 Each check reports pass, warn, or fail with a one-line reason.
 More checks, scoring, and report formats are being built step by step.

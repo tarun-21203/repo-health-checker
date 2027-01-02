@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from repo_health import __version__
-from repo_health.checks import run_basic_checks
+from repo_health.checks import run_basic_checks, run_deeper_checks
 from repo_health.client import GitHubClient, GitHubError
 
 STATUS_ICON = {"pass": "✓", "warn": "!", "fail": "✗"}
@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         repo = client.get_repo(owner, name)
         contents = client.list_root_contents(owner, name)
+        workflows = client.list_workflows(owner, name)
         latest = client.get_latest_commit(owner, name, repo["default_branch"])
     except GitHubError as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -62,7 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Root files : {', '.join(sorted(item['name'] for item in contents))}")
     print()
     print("Checks:")
-    for result in run_basic_checks(repo, contents):
+    for result in run_basic_checks(repo, contents) + run_deeper_checks(
+        repo, contents, workflows
+    ):
         print(f"  [{STATUS_ICON[result.status]}] {result.name}: {result.message}")
     return 0
 

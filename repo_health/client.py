@@ -49,6 +49,13 @@ class GitHubClient:
         """Files and directories at the repository root."""
         return self._get(f"/repos/{owner}/{name}/contents")
 
+    def list_workflows(self, owner: str, name: str) -> list[dict]:
+        """GitHub Actions workflow files; empty list when there are none."""
+        try:
+            return self._get(f"/repos/{owner}/{name}/contents/.github/workflows")
+        except GitHubError:
+            return []
+
     def get_latest_commit(self, owner: str, name: str, branch: str) -> dict:
         """Most recent commit on the given branch."""
         commits = self._get(f"/repos/{owner}/{name}/commits?sha={branch}&per_page=1")

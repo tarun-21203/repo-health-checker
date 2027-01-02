@@ -4,7 +4,10 @@ import argparse
 import sys
 
 from repo_health import __version__
+from repo_health.checks import run_basic_checks
 from repo_health.client import GitHubClient, GitHubError
+
+STATUS_ICON = {"pass": "✓", "warn": "!", "fail": "✗"}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -57,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     commit_date = (latest.get("commit", {}).get("committer") or {}).get("date")
     print(f"Last commit: {commit_date or '(unknown)'}")
     print(f"Root files : {', '.join(sorted(item['name'] for item in contents))}")
+    print()
+    print("Checks:")
+    for result in run_basic_checks(repo, contents):
+        print(f"  [{STATUS_ICON[result.status]}] {result.name}: {result.message}")
     return 0
 
 

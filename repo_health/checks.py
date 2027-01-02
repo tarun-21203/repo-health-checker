@@ -64,3 +64,18 @@ def run_basic_checks(repo: dict, contents: list[dict]) -> list[CheckResult]:
         check_description(repo),
         check_topics(repo),
     ]
+
+
+def check_ci(workflows: list[dict]) -> CheckResult:
+    files = [w["name"] for w in workflows if w["name"].endswith((".yml", ".yaml"))]
+    if not files:
+        return CheckResult("CI", "fail", "No GitHub Actions workflow found")
+    return CheckResult("CI", "pass", f"{len(files)} workflow(s): {', '.join(files)}")
+
+
+def check_tests(contents: list[dict]) -> CheckResult:
+    names = {item["name"].lower() for item in contents}
+    test_dirs = names & {"tests", "test", "__tests__", "spec"}
+    if test_dirs:
+        return CheckResult("Tests", "pass", f"Test directory present: {sorted(test_dirs)[0]}/")
+    return CheckResult("Tests", "fail", "No tests directory at the repository root")

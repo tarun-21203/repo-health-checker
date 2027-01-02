@@ -79,3 +79,36 @@ def check_tests(contents: list[dict]) -> CheckResult:
     if test_dirs:
         return CheckResult("Tests", "pass", f"Test directory present: {sorted(test_dirs)[0]}/")
     return CheckResult("Tests", "fail", "No tests directory at the repository root")
+
+
+def check_activity(repo: dict, now=None) -> CheckResult:
+    from datetime import datetime, timezone
+
+    pushed = repo.get("pushed_at")
+    if not pushed:
+        return CheckResult("Activity", "warn", "No push activity recorded")
+    pushed_at = datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+    days = ((now or datetime.now(timezone.utc)) - pushed_at).days
+    if days <= 90:
+        return CheckResult("Activity", "pass", f"Last push {days} day(s) ago")
+    if days <= 365:
+        return CheckResult("Activity", "warn", f"Last push {days} days ago")
+    return CheckResult("Activity", "fail", f"No push in over a year ({days} days)")
+
+
+def check_open_issues(repo: dict) -> CheckResult:
+    count = repo.get("open_issues_count", 0)
+    if count <= 20:
+        return CheckResult("Open issues", "pass", f"{count} open issue(s)")
+    if count <= 100:
+        return CheckResult("Open issues", "warn", f"{count} open issues piling up")
+    return CheckResult("Open issues", "fail", f"{count} open issues; triage needed")
+
+
+def run_deeper_checks(repo: dict, contents: list[dict], workflows: list[dict]) -> list[CheckResult]:
+    return [
+        check_ci(workflows),
+        check_tests(contents),
+        check_activity(repo),
+        check_open_issues(repo),
+    ]
